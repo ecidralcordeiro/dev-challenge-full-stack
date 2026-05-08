@@ -57,7 +57,9 @@ Assim:
 - o backend vai validar o usuario (Oauth2)
 - o backend vai ler os arquivos de dados e buscar quais objetos têm match com o texto buscado
 - o backend vai devolver uma lista dos resultados encontrados
-- o frontend vai exibir os resultados agrupados por tipo de objeto  
+- o frontend vai exibir os resultados agrupados por tipo de objeto
+
+- Usuário vai pode add novos produtos
 
 
 #### - Dicas?
