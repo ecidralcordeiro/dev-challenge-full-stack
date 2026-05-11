@@ -1,9 +1,11 @@
 using Cidral.MultiSearch.Api.DTOs;
 using Cidral.MultiSearch.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Cidral.MultiSearch.Api.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class SearchController : ControllerBase

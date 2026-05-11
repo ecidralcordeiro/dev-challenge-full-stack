@@ -4,12 +4,19 @@ import { api } from './api';
 import logoImg from './assets/logo_multisearch.png';
 
 function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(!!localStorage.getItem('@MultiSearch:token'));
+
+  // Estados de Login
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loginError, setLoginError] = useState('');
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+
   const [searchTerm, setSearchTerm] = useState('');
   const [results, setResults] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [debouncedSearchTerm] = useDebounce(searchTerm, 500);
 
-  // Estados do Formulário de Materiais
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [newMaterialId, setNewMaterialId] = useState('');
   const [newMaterialName, setNewMaterialName] = useState('');
@@ -17,7 +24,7 @@ function App() {
 
   useEffect(() => {
     const fetchResults = async () => {
-      if (!debouncedSearchTerm.trim()) {
+      if (!isAuthenticated || !debouncedSearchTerm.trim()) {
         setResults([]);
         return;
       }
@@ -27,37 +34,68 @@ function App() {
         setResults(response.data);
       } catch (err) {
         console.error(err);
+        if (err.response?.status === 401) {
+          handleLogout();
+          alert("Sua sessão expirou. Faça login novamente.");
+        }
       } finally {
         setIsLoading(false);
       }
     };
     fetchResults();
-  }, [debouncedSearchTerm]);
+  }, [debouncedSearchTerm, isAuthenticated]);
 
   const handleCreateMaterial = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
     try {
       await api.post('/Materials', {
         materialID: newMaterialId.toUpperCase(),
         materialName: newMaterialName
       });
-      
       alert('Produto cadastrado com sucesso!');
-      
       setSearchTerm(newMaterialId.toUpperCase());
-      
       setNewMaterialId('');
       setNewMaterialName('');
       setIsFormOpen(false);
-      
     } catch (err) {
       console.error(err);
-      alert(err.response?.data || 'Erro ao cadastrar produto. Verifique se o ID já existe.');
+      alert(err.response?.data || 'Erro ao cadastrar produto.');
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  // Função de Login agora recebe os dados do formulário
+  const handleLogin = async (e) => {
+    e.preventDefault(); // Evita o recarregamento da página
+    setIsLoggingIn(true);
+    setLoginError('');
+
+    try {
+      const response = await api.post('/auth/login', {
+        email: email,
+        password: password
+      });
+      
+      localStorage.setItem('@MultiSearch:token', response.data.token);
+      setIsAuthenticated(true);
+      
+      // Limpa os campos após o sucesso
+      setEmail('');
+      setPassword('');
+    } catch (err) {
+      setLoginError('Credenciais inválidas. Tente novamente.');
+    } finally {
+      setIsLoggingIn(false);
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('@MultiSearch:token');
+    setIsAuthenticated(false);
+    setResults([]);
+    setSearchTerm('');
   };
 
   const categoriesMap = [
@@ -72,16 +110,67 @@ function App() {
     return results.filter(r => r.category === categoryKey);
   };
 
+  // =================================================================
+  // RENDERIZAÇÃO: TELA DE LOGIN (Com formulário real)
+  // =================================================================
+  if (!isAuthenticated) {
+    return (
+      <div style={{ backgroundColor: '#f4f6f8', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Arial, sans-serif' }}>
+        <div style={{ backgroundColor: '#fff', padding: '40px', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', textAlign: 'center', maxWidth: '350px', width: '100%' }}>
+          <img src={logoImg} alt="MultiSearch Logo" style={{ height: '200px', marginBottom: '20px', objectFit: 'contain' }} />
+          <h2 style={{ margin: '0 0 10px 0', color: '#333' }}>Acesso Restrito</h2>
+          <p style={{ color: '#666', fontSize: '14px', marginBottom: '25px' }}>Insira suas credenciais para continuar.</p>
+          
+          <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+            <input 
+              type="email" 
+              placeholder="E-mail (ex: admin@multisearch.com)" 
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              style={{ padding: '12px', border: '1px solid #ccc', borderRadius: '4px', fontSize: '14px' }}
+            />
+            <input 
+              type="password" 
+              placeholder="Senha (ex: admin123)" 
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              style={{ padding: '12px', border: '1px solid #ccc', borderRadius: '4px', fontSize: '14px' }}
+            />
+            
+            {loginError && <div style={{ color: '#d32f2f', fontSize: '13px', textAlign: 'left' }}>{loginError}</div>}
+            
+            <button 
+              type="submit" 
+              disabled={isLoggingIn}
+              style={{ width: '100%', padding: '12px', backgroundColor: '#d32f2f', color: '#fff', border: 'none', borderRadius: '4px', fontSize: '15px', cursor: isLoggingIn ? 'not-allowed' : 'pointer', fontWeight: 'bold', marginTop: '10px' }}
+            >
+              {isLoggingIn ? 'Autenticando...' : 'Entrar no Sistema'}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  // =================================================================
+  // RENDERIZAÇÃO: TELA PRINCIPAL
+  // =================================================================
   return (
     <div style={{ backgroundColor: '#f4f6f8', minHeight: '100vh', padding: '40px 20px', fontFamily: 'Arial, sans-serif', color: '#333' }}>
       <div style={{ maxWidth: '600px', margin: '0 auto' }}>
         
-        {/* Header / Logo  */}
-        <div style={{ textAlign: 'center', marginBottom: '35px' }}>
+        <div style={{ position: 'relative', textAlign: 'center', marginBottom: '35px' }}>
           <img src={logoImg} alt="MultiSearch Logo" style={{ height: '200px', objectFit: 'contain' }} />
+          <button 
+            onClick={handleLogout}
+            style={{ position: 'absolute', right: 0, top: '25px', padding: '6px 12px', backgroundColor: '#fff', border: '1px solid #ccc', borderRadius: '4px', cursor: 'pointer', fontSize: '12px', color: '#555' }}
+          >
+            Sair
+          </button>
         </div>
 
-        {/* Input de Busca */}
         <div style={{ display: 'flex', marginBottom: '10px' }}>
           <input
             type="text"
@@ -99,7 +188,6 @@ function App() {
           Foram encontrados {results.length} resultados:
         </div>
 
-        {/* Renderização dos Blocos */}
         {categoriesMap.map(cat => {
           const items = getItemsByCategory(cat.key);
           const count = items.length;
@@ -107,12 +195,10 @@ function App() {
           return (
             <div key={cat.key} style={{ border: '1px solid #e0e0e0', borderRadius: '6px', marginBottom: '20px', backgroundColor: '#fff', boxShadow: '0 2px 4px rgba(0,0,0,0.02)' }}>
               
-              {/* Cabeçalho da Categoria com o Botão Embutido */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 15px', borderBottom: '1px solid #eee' }}>
                 <strong style={{ fontSize: '14px', color: '#444' }}>{cat.label}</strong>
                 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  {/* O Botão agora fica sutilmente no canto direito, apenas na categoria certa */}
                   {cat.key === 'Materials' && !isFormOpen && (
                     <button 
                       onClick={() => setIsFormOpen(true)}
@@ -127,7 +213,6 @@ function App() {
                 </div>
               </div>
 
-              {/* O Formulário aparece aqui quando o botão é clicado */}
               {cat.key === 'Materials' && isFormOpen && (
                 <div style={{ padding: '15px', borderBottom: '1px solid #eee', backgroundColor: '#fafafa' }}>
                   <form onSubmit={handleCreateMaterial} style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>

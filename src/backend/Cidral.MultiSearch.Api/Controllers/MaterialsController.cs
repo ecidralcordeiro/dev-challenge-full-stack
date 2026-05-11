@@ -1,11 +1,13 @@
 using Cidral.MultiSearch.Api.Data;
 using Cidral.MultiSearch.Api.DTOs;
 using Cidral.MultiSearch.Api.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Cidral.MultiSearch.Api.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class MaterialsController : ControllerBase

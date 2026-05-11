@@ -1,31 +1,22 @@
 # ==========================================
-# Compilação do .NET / C#
+# Backend (.NET / C#)
 # ==========================================
 bin/
 obj/
-
-# ==========================================
-# Configurações de IDE e Editor
-# ==========================================
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
 .vs/
+.vscode/
 *.user
 *.suo
+*.dbmdl
+*.jfm
+*.pfx
+*.publishsettings
+appsettings.Development.json
 
-# ==========================================
-# Arquivos de Sistema Operacional
-# ==========================================
-Thumbs.db
-.DS_Store
-
-# ==========================================
-# Logs e Temporários
-# ==========================================
-*.log
-*.tmp
+# Ocultar banco de dados local do SQLite (se estivesse usando)
+*.db
+*.db-shm
+*.db-wal
 
 # ==========================================
 # Frontend (Node / React / Vite)
@@ -35,12 +26,12 @@ node_modules/
 .pnp
 .pnp.js
 
-# Build de Produção (Vite)
+# Build de Produção
 dist/
 dist-ssr/
 build/
 
-# Logs do NPM/Yarn
+# Logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -55,3 +46,9 @@ yarn-error.log*
 # Caches e Temporários
 .eslintcache
 .vite/
+
+# ==========================================
+# SO e Ferramentas (Geral)
+# ==========================================
+.DS_Store
+Thumbs.db
