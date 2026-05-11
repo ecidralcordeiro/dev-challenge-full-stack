@@ -1,0 +1,14 @@
+import axios from 'axios';
+
+export const api = axios.create({
+    baseURL: 'http://localhost:5101/api'
+});
+
+// Interceptor para injetar o token em todas as chamadas
+api.interceptors.request.use((config) => {
+    const token = localStorage.getItem('@MultiSearch:token');
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+});
