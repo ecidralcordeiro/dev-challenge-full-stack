@@ -1,5 +1,6 @@
 using Cidral.MultiSearch.Api.Data;
 using Microsoft.EntityFrameworkCore;
+using Cidral.MultiSearch.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,10 +8,23 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 var serverVersion = ServerVersion.AutoDetect(connectionString);
 
+//Builders
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySql(connectionString, serverVersion));
 
 builder.Services.AddControllers();
+
+builder.Services.AddScoped<ISearchService, SearchService>();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -40,6 +54,9 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+
+app.UseCors("AllowFrontend");
+app.MapControllers();
 app.UseHttpsRedirection();
 
 var summaries = new[]
