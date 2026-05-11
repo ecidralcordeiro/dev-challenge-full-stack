@@ -29,7 +29,7 @@ namespace Cidral.MultiSearch.Api.Services
                 .Select(e => new SearchResultDto
                 {
                     Id = e.EquipmentID,
-                    Category = "Equipamento",
+                    Category = "Equipments",
                     Title = e.EquipmentName,
                     Details = $"ID: {e.EquipmentID}"
                 }).ToListAsync();
@@ -41,7 +41,7 @@ namespace Cidral.MultiSearch.Api.Services
                 .Select(m => new SearchResultDto
                 {
                     Id = m.MaterialID,
-                    Category = "Material",
+                    Category = "Materials",
                     Title = m.MaterialName,
                     Details = $"ID: {m.MaterialID}"
                 }).ToListAsync();
@@ -53,31 +53,31 @@ namespace Cidral.MultiSearch.Api.Services
                 .Select(w => new SearchResultDto
                 {
                     Id = w.WorkforceID.ToString(),
-                    Category = "Mão de Obra",
+                    Category = "Workforces",
                     Title = w.Name,
                     Details = $"Turno: {w.Shift}"
                 }).ToListAsync();
             results.AddRange(workforces);
 
-            //Busca em Ordens de Compra
+            //Busca em Pedidos de Compra
             var purchaseOrders = await _context.PurchaseOrders
                 .Where(p => p.MaterialName.ToLower().Contains(term) || p.Supplier.ToLower().Contains(term))
                 .Select(p => new SearchResultDto
                 {
                     Id = p.PurchaseOrderID.ToString(),
-                    Category = "Ordem de Compra",
+                    Category = "PurchaseOrder",
                     Title = p.MaterialName,
                     Details = $"Fornecedor: {p.Supplier} | Custo: R$ {p.TotalCost:F2}"
                 }).ToListAsync();
             results.AddRange(purchaseOrders);
 
-            //Busca em Ordens de Venda
+            //Busca em Pedidos de Venda
             var salesOrders = await _context.SalesOrders
                 .Where(s => s.MaterialName.ToLower().Contains(term) || s.Customer.ToLower().Contains(term))
                 .Select(s => new SearchResultDto
                 {
                     Id = s.SalesOrderID.ToString(),
-                    Category = "Ordem de Venda",
+                    Category = "SalesOrder",
                     Title = s.MaterialName,
                     Details = $"Cliente: {s.Customer} | Valor: R$ {s.TotalValue:F2}"
                 }).ToListAsync();
